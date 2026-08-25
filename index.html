@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Венеция за един ден — от Триест</title>
+<meta name="description" content="Маршрут за един ден във Венеция с тръгване от Триест в 9:00.">
+<meta name="theme-color" content="#06342C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
+<style>
+:root{
+  --g900:#06342C;
+  --g800:#0A4B3E;
+  --g700:#0A7B62;
+  --g300:#9CC9B9;
+  --g100:#DDEDE5;
+  --g050:#EDF5F1;
+  --amber:#D98A2B;
+  --amber-tint:#FBF0DE;
+  --ink:#0C221D;
+  --muted:#5C7A71;
+  --white:#FFFFFF;
+  --r:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{
+  margin:0;background:var(--g050);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+  font-size:17px;line-height:1.6;letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 24px}
+a{color:var(--g700)}
+
+/* hero */
+header{
+  position:relative;overflow:hidden;
+  background:var(--g900);color:var(--white);
+  padding:72px 0 56px;border-radius:0 0 var(--r) var(--r)
+}
+header::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='34' viewBox='0 0 72 34'%3E%3Cpath d='M0 25 Q9 6 18 25 T36 25 T54 25 T72 25' fill='none' stroke='%231C6E59' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:repeat;
+  opacity:.5;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.15) 55%,rgba(0,0,0,0) 85%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.15) 55%,rgba(0,0,0,0) 85%)
+}
+header .wrap{position:relative;z-index:1}
+.tag{
+  display:inline-block;font-size:13px;font-weight:600;
+  color:var(--g300);border:1px solid rgba(156,201,185,.35);
+  padding:5px 12px;border-radius:100px;margin:0 0 22px
+}
+h1{
+  font-size:clamp(38px,9vw,58px);line-height:1.06;font-weight:700;
+  letter-spacing:-.035em;margin:0 0 16px;color:var(--white)
+}
+.lede{font-size:19px;color:var(--g300);margin:0;max-width:34ch}
+.facts{display:flex;flex-wrap:wrap;margin:38px 0 0;border-top:1px solid rgba(156,201,185,.25)}
+.fact{flex:1 1 120px;padding:18px 0 0}
+.fact dt{font-size:13px;color:var(--g300);margin:0 0 4px}
+.fact dd{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--white)}
+
+/* sections */
+section{padding:56px 0}
+h2{font-size:clamp(27px,6vw,35px);font-weight:700;letter-spacing:-.03em;margin:0 0 8px;color:var(--g900)}
+.sub{color:var(--muted);font-size:17px;margin:0 0 30px;max-width:44ch}
+
+/* timeline */
+.day{list-style:none;margin:0;padding:0}
+.day li{
+  display:grid;grid-template-columns:62px 1fr;gap:16px;
+  padding:18px 4px;border-top:1px solid var(--g100)
+}
+.day li:last-child{border-bottom:1px solid var(--g100)}
+.t{font-size:15px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+.day h3{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0;color:var(--g900)}
+.day p{margin:5px 0 0;font-size:15.5px;color:var(--muted)}
+.day li.key{background:var(--g100);border-radius:var(--r);border-top-color:transparent;padding:18px;margin:5px 0}
+.day li.key+li{border-top:1px solid var(--g100)}
+.day li.key .t{color:var(--g700);font-weight:600}
+.day li.key p{color:#3C5C53}
+.day li.peak{background:var(--amber-tint);border-radius:var(--r);border-top-color:transparent;padding:18px;margin:5px 0}
+.day li.peak+li{border-top:1px solid var(--g100)}
+.day li.peak .t{color:var(--amber);font-weight:600}
+.day li.peak h3{color:#8A5410}
+.day li.peak p{color:#7A5730}
+.dur{
+  display:inline-block;margin-top:9px;font-size:13px;font-weight:500;
+  color:var(--g700);background:var(--white);padding:3px 10px;border-radius:100px
+}
+.day li.peak .dur{color:var(--amber)}
+
+/* map */
+.mapwrap{border-radius:var(--r);overflow:hidden;border:1px solid var(--g100)}
+#map{height:440px}
+.maplibregl-canvas{filter:saturate(.7) hue-rotate(-14deg) brightness(1.02)}
+.pin{
+  width:24px;height:24px;border-radius:50%;background:var(--g700);
+  color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(6,52,44,.3);cursor:pointer;
+  font-variant-numeric:tabular-nums
+}
+.pin.hi{background:var(--amber);width:28px;height:28px;font-size:13px}
+.maplibregl-popup-content{
+  border-radius:14px;padding:14px 16px;font-family:inherit;font-size:14.5px;
+  box-shadow:0 6px 24px rgba(6,52,44,.18);color:var(--ink)
+}
+.maplibregl-popup-content strong{display:block;font-size:16px;letter-spacing:-.02em;margin-bottom:2px;color:var(--g900)}
+.maplibregl-popup-content span{color:var(--muted)}
+.maplibregl-popup-content a{display:inline-block;margin-top:8px;font-weight:500;text-decoration:none}
+
+/* cards */
+.cards{display:grid;gap:12px}
+@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--white);border-radius:var(--r);padding:24px;border:1px solid var(--g100)}
+.card h3{font-size:14px;font-weight:600;color:var(--g700);margin:0 0 8px;letter-spacing:0}
+.card p{margin:0;font-size:16px}
+.card p+p{margin-top:8px;font-size:15px;color:var(--muted)}
+.num{font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--g900)}
+
+/* notes */
+.notes-band{background:var(--g800);border-radius:var(--r);padding:34px 26px;color:var(--white)}
+.notes-band h2{color:var(--white);margin-bottom:6px}
+.notes-band .sub{color:var(--g300)}
+.notes{list-style:none;margin:0;padding:0}
+.notes li{padding:18px 0;border-top:1px solid rgba(156,201,185,.22)}
+.notes h3{font-size:17px;font-weight:600;letter-spacing:-.02em;margin:0 0 4px;color:var(--white)}
+.notes p{margin:0;color:var(--g300);font-size:15.5px}
+
+footer{padding:36px 0 72px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">Триест → Венеция</span>
+    <h1>Един ден във Венеция</h1>
+    <p class="lede">Колата остава на Tronchetto. Всичко останало е вода и ходене.</p>
+    <dl class="facts">
+      <div class="fact"><dt>Тръгване</dt><dd>9:00</dd></div>
+      <div class="fact"><dt>Връщане</dt><dd>21:15</dd></div>
+      <div class="fact"><dt>Път</dt><dd>150 км</dd></div>
+      <div class="fact"><dt>Хора</dt><dd>5</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Денят</h2>
+    <p class="sub">Часовете са ориентир. Единственото, което си струва да фиксираш предварително, е кампанилата.</p>
+
+    <ol class="day">
+      <li>
+        <span class="t">9:00</span>
+        <div><h3>Тръгване от Триест</h3>
+          <p>По A4. Магистралната такса е около 10–12 €.</p>
+          <span class="dur">1 ч 50 мин</span></div>
+      </li>
+      <li class="key">
+        <span class="t">10:50</span>
+        <div><h3>Tronchetto</h3>
+          <p>Паркираш сам, ключовете остават у теб. Провери наличност преди тръгване — в август се пълни към обед.</p></div>
+      </li>
+      <li>
+        <span class="t">11:15</span>
+        <div><h3>People Mover</h3>
+          <p>До Piazzale Roma, 1,50 € на човек.</p>
+          <span class="dur">2 мин</span></div>
+      </li>
+      <li class="key">
+        <span class="t">11:25</span>
+        <div><h3>Вапорето линия 1</h3>
+          <p>Бавната линия, със спирка на всяка гара. Това е обиколката на Гранд Канала — сядайте отвън на кърмата.</p>
+          <span class="dur">20 мин</span></div>
+      </li>
+      <li>
+        <span class="t">11:45</span>
+        <div><h3>Ca’ Rezzonico</h3>
+          <p>Слизане в Дорсодуро и разходка до Campo Santa Margherita.</p></div>
+      </li>
+      <li class="key">
+        <span class="t">12:45</span>
+        <div><h3>Обяд — Garden Bistrot</h3>
+          <p>Местен площад без тълпи, морска храна, големи порции. Обади се сутринта за маса за петима.</p></div>
+      </li>
+      <li class="key">
+        <span class="t">14:15</span>
+        <div><h3>Кафе — Al Chioschetto</h3>
+          <p>Павилион на Zattere с маси направо на водата и гледка към канала Джудека.</p></div>
+      </li>
+      <li>
+        <span class="t">15:00</span>
+        <div><h3>Санта Мария дела Салуте</h3>
+          <p>Отваря точно в 15:00 след обедната почивка.</p></div>
+      </li>
+      <li>
+        <span class="t">15:25</span>
+        <div><h3>Пеша до Сан Марко</h3>
+          <p>През моста Академия — единственото прекосяване в тази част на канала.</p>
+          <span class="dur">25 мин</span></div>
+      </li>
+      <li>
+        <span class="t">15:50</span>
+        <div><h3>Базиликата и площадът</h3>
+          <p>Влизането е безплатно. Пала д’Оро и лоджията се плащат отделно.</p></div>
+      </li>
+      <li class="peak">
+        <span class="t">16:45</span>
+        <div><h3>Кампанилата</h3>
+          <p>Асансьор до 98 метра. Покривите, лагуната и в ясен ден Алпите. Половин час горе.</p>
+          <span class="dur">Резервирай час</span></div>
+      </li>
+      <li>
+        <span class="t">17:30</span>
+        <div><h3>Свободен час</h3>
+          <p>Libreria Acqua Alta е на 10 минути — книжарницата с книгите във вани и гондоли.</p></div>
+      </li>
+      <li class="key">
+        <span class="t">18:30</span>
+        <div><h3>Вапорето от Vallaresso</h3>
+          <p>Втората половина на Гранд Канала, обратно до Tronchetto.</p>
+          <span class="dur">45 мин</span></div>
+      </li>
+      <li>
+        <span class="t">19:30</span>
+        <div><h3>Потегляне</h3>
+          <p>В Триест около 21:15.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Картата</h2>
+    <p class="sub">Пипни маркер за детайли и връзка към Google Maps.</p>
+    <div class="mapwrap"><div id="map"></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Парите</h2>
+    <p class="sub">Груба сметка, без храната.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Паркинг</h3>
+        <p>Tronchetto, <span class="num">21–29 €</span> за деня.</p>
+        <p>Резервен вариант: Mestre от 5,50 €, после влак 10 минути.</p>
+      </div>
+      <div class="card">
+        <h3>Вапорето</h3>
+        <p><span class="num">22 €</span> на човек за деня.</p>
+        <p>Два единични курса по 9,50 € плюс два People Mover по 1,50 €. Дневната карта е 25 € и се изплаща чак от третия курс.</p>
+      </div>
+      <div class="card">
+        <h3>Кампанила</h3>
+        <p><span class="num">10–15 €</span> на човек.</p>
+        <p>По-евтино на място, по-скъпо при онлайн резервация. Под 6 години безплатно.</p>
+      </div>
+      <div class="card">
+        <h3>Входна такса за града</h3>
+        <p><span class="num">0 €</span></p>
+        <p>Пробният период приключи на 27 юли 2026. През август влизате свободно.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="notes-band">
+      <h2>Крехките места</h2>
+      <p class="sub">Трите неща, които реално могат да счупят деня.</p>
+      <ul class="notes">
+        <li>
+          <h3>Паркингът към обед</h3>
+          <p>Пристигане в 10:50 в август е рисково. Дръж Mestre като план Б — оттам има влак на всеки 10 минути.</p>
+        </li>
+        <li>
+          <h3>Салуте затваря по обед</h3>
+          <p>Работи 9:00–12:00 и 15:00–17:30. Ако обядът се проточи след 14:45, ще я видите само отвън.</p>
+        </li>
+        <li>
+          <h3>Билетите се валидират</h3>
+          <p>Единичният билет важи 75 минути с прекачвания. Пипвай го във валидатора при всяко качване — глобата е над 60 €.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Карта: OpenStreetMap и CARTO · Цените са към август 2026 и подлежат на промяна.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script>
+const stops = [
+  {n:1, name:"Tronchetto",              t:"10:50", lng:12.30721,  lat:45.44326,   d:"Паркингът. Оттук нататък кола няма."},
+  {n:2, name:"Piazzale Roma",           t:"11:15", lng:12.31832,  lat:45.43820,   d:"Край на сушата. Качване на вапорето 1."},
+  {n:3, name:"Ca’ Rezzonico",           t:"11:45", lng:12.32697,  lat:45.43349,   d:"Слизане в Дорсодуро."},
+  {n:4, name:"Garden Bistrot",          t:"12:45", lng:12.322946, lat:45.433882,  d:"Обядът, на Campo Santa Margherita."},
+  {n:5, name:"Al Chioschetto",          t:"14:15", lng:12.323338, lat:45.430208,  d:"Кафето, на водата при Zattere."},
+  {n:6, name:"Санта Мария дела Салуте", t:"15:00", lng:12.334763, lat:45.430675,  d:"Отваря в 15:00."},
+  {n:7, name:"Базилика Сан Марко",      t:"15:50", lng:12.339650, lat:45.434580,  d:"Площадът и базиликата."},
+  {n:8, name:"Кампанилата",             t:"16:45", lng:12.338620, lat:45.433890,  d:"98 метра, с асансьор.", hi:true},
+  {n:9, name:"San Marco Vallaresso",    t:"18:30", lng:12.337560, lat:45.432610,  d:"Вапорето 1 обратно до Tronchetto."}
+];
+
+const style = {
+  version: 8,
+  sources: {
+    base: {
+      type: "raster",
+      tiles: [
+        "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png"
+      ],
+      tileSize: 256,
+      attribution: "© OpenStreetMap © CARTO"
+    },
+    route: {
+      type: "geojson",
+      data: { type:"Feature", geometry:{ type:"LineString", coordinates: stops.map(s => [s.lng, s.lat]) } }
+    }
+  },
+  layers: [
+    { id:"bg",   type:"background", paint:{ "background-color":"#EDF5F1" } },
+    { id:"base", type:"raster", source:"base" },
+    { id:"route", type:"line", source:"route",
+      layout:{ "line-cap":"round", "line-join":"round" },
+      paint:{ "line-color":"#0A7B62", "line-width":2.5, "line-opacity":.6, "line-dasharray":[2,2] } }
+  ]
+};
+
+const map = new maplibregl.Map({
+  container:"map",
+  style,
+  center:[12.3275, 45.4345],
+  zoom:13.3,
+  attributionControl:{ compact:true },
+  cooperativeGestures:true
+});
+map.addControl(new maplibregl.NavigationControl({ showCompass:false }), "top-right");
+
+stops.forEach(s => {
+  const el = document.createElement("div");
+  el.className = "pin" + (s.hi ? " hi" : "");
+  el.textContent = s.n;
+  el.setAttribute("aria-label", s.name);
+
+  const popup = new maplibregl.Popup({ offset:18, closeButton:false }).setHTML(
+    `<strong>${s.name}</strong><span>${s.t} · ${s.d}</span>` +
+    `<a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener">Отвори в Google Maps</a>`
+  );
+
+  new maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).setPopup(popup).addTo(map);
+});
+
+map.on("load", () => {
+  const b = new maplibregl.LngLatBounds();
+  stops.forEach(s => b.extend([s.lng, s.lat]));
+  map.fitBounds(b, { padding:56, duration:0 });
+});
+</script>
+</body>
+</html>
